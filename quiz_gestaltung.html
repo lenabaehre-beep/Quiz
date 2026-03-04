@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lernquiz – Gestaltung & Medientechnik</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      color: #1a1a2e;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      color: white;
+      padding: 28px 20px 22px;
+      text-align: center;
+    }
+    header h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.75;
+      margin-top: 6px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 24px 16px 60px;
+    }
+
+    /* START SCREEN */
+    #start-screen {
+      background: white;
+      border-radius: 16px;
+      padding: 36px 32px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+    #start-screen h2 {
+      font-size: 1.4rem;
+      margin-bottom: 12px;
+      color: #0f3460;
+    }
+    #start-screen p {
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .filter-section {
+      background: #f7f8fa;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 20px 0;
+      text-align: left;
+    }
+    .filter-section h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: #333;
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+    }
+    .cat-checkbox {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: white;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1.5px solid #e0e0e0;
+      transition: border-color 0.2s;
+      font-size: 0.85rem;
+    }
+    .cat-checkbox:hover { border-color: #0f3460; }
+    .cat-checkbox input { accent-color: #0f3460; width: 16px; height: 16px; }
+
+    .mode-buttons {
+      display: flex;
+      gap: 10px;
+      margin: 20px 0 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .mode-btn {
+      padding: 10px 22px;
+      border: 2px solid #0f3460;
+      border-radius: 8px;
+      background: white;
+      color: #0f3460;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mode-btn.active, .mode-btn:hover {
+      background: #0f3460;
+      color: white;
+    }
+
+    .start-btn {
+      background: linear-gradient(135deg, #e94560, #c73652);
+      color: white;
+      border: none;
+      padding: 14px 40px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 4px 14px rgba(233,69,96,0.35);
+    }
+    .start-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(233,69,96,0.45);
+    }
+
+    /* QUIZ SCREEN */
+    #quiz-screen { display: none; }
+
+    .progress-bar-wrap {
+      background: #e0e0e0;
+      border-radius: 99px;
+      height: 8px;
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #0f3460, #e94560);
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: #888;
+      margin-bottom: 20px;
+    }
+    .quiz-meta .category-tag {
+      background: #eef2ff;
+      color: #0f3460;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      min-height: 200px;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 600;
+      line-height: 1.55;
+      color: #1a1a2e;
+      margin-bottom: 24px;
+    }
+
+    /* FLASHCARD mode */
+    .flashcard-hint {
+      color: #aaa;
+      font-size: 0.85rem;
+      text-align: center;
+      margin: 16px 0;
+    }
+    .reveal-btn {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      background: #0f3460;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .reveal-btn:hover { background: #162a50; }
+
+    .answer-box {
+      background: #f0fff4;
+      border-left: 4px solid #22c55e;
+      border-radius: 0 10px 10px 0;
+      padding: 16px 18px;
+      margin: 16px 0 20px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #1a2e1a;
+      display: none;
+    }
+
+    .self-rate {
+      display: none;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .self-rate button {
+      flex: 1;
+      padding: 11px;
+      border: none;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .self-rate button:hover { opacity: 0.85; transform: translateY(-1px); }
+    .btn-correct { background: #22c55e; color: white; }
+    .btn-wrong { background: #ef4444; color: white; }
+
+    /* MULTIPLE CHOICE mode */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .option-btn {
+      padding: 13px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      background: white;
+      text-align: left;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      line-height: 1.4;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: #0f3460;
+      background: #eef2ff;
+    }
+    .option-btn.correct {
+      border-color: #22c55e;
+      background: #f0fff4;
+      color: #166534;
+      font-weight: 600;
+    }
+    .option-btn.wrong {
+      border-color: #ef4444;
+      background: #fff5f5;
+      color: #991b1b;
+    }
+
+    /* RESULT SCREEN */
+    #result-screen {
+      display: none;
+      background: white;
+      border-radius: 16px;
+      padding: 40px 32px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+    .result-emoji { font-size: 4rem; margin-bottom: 16px; }
+    .result-score {
+      font-size: 3rem;
+      font-weight: 800;
+      color: #0f3460;
+      margin-bottom: 8px;
+    }
+    .result-label { font-size: 1.1rem; color: #555; margin-bottom: 24px; }
+    .result-stats {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin: 24px 0;
+    }
+    .stat-box {
+      background: #f7f8fa;
+      border-radius: 12px;
+      padding: 16px 24px;
+      min-width: 100px;
+    }
+    .stat-box .val { font-size: 2rem; font-weight: 800; }
+    .stat-box .lbl { font-size: 0.8rem; color: #888; margin-top: 4px; }
+    .stat-correct .val { color: #22c55e; }
+    .stat-wrong .val { color: #ef4444; }
+
+    .result-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+    .result-actions button {
+      padding: 12px 28px;
+      border-radius: 9px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s;
+    }
+    .result-actions button:hover { transform: translateY(-2px); }
+    .btn-primary { background: #0f3460; color: white; }
+    .btn-secondary { background: #e94560; color: white; }
+    .btn-outline { background: white; color: #0f3460; border: 2px solid #0f3460 !important; }
+
+    .select-all-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .select-all-row button {
+      font-size: 0.8rem;
+      padding: 5px 12px;
+      border: 1.5px solid #ccc;
+      border-radius: 6px;
+      background: white;
+      cursor: pointer;
+    }
+    .select-all-row button:hover { background: #f0f0f0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎨 Lernquiz</h1>
+  <p>Gestaltung & Medientechnik – Schuljahr 2025/2026</p>
+</header>
+
+<div class="container">
+
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <h2>Bereit zum Lernen?</h2>
+    <p>Wähle Themen und einen Modus, dann geht's los. Insgesamt stehen <strong>95 Fragen</strong> zur Verfügung.</p>
+
+    <div class="filter-section">
+      <h3>📚 Themen auswählen</h3>
+      <div class="select-all-row">
+        <button onclick="selectAll(true)">Alle auswählen</button>
+        <button onclick="selectAll(false)">Alle abwählen</button>
+      </div>
+      <div class="category-grid" id="cat-grid"></div>
+    </div>
+
+    <div class="filter-section">
+      <h3>🎮 Modus wählen</h3>
+      <div class="mode-buttons">
+        <button class="mode-btn active" id="mode-fc" onclick="setMode('flashcard')">🃏 Karteikarten</button>
+        <button class="mode-btn" id="mode-mc" onclick="setMode('multiple')">✅ Multiple Choice</button>
+      </div>
+      <p style="font-size:0.82rem; color:#888; text-align:center; margin-top:6px;" id="mode-desc">Sieh die Frage, überlege selbst und prüfe dann die Antwort.</p>
+    </div>
+
+    <button class="start-btn" onclick="startQuiz()">Quiz starten →</button>
+    <p style="font-size:0.8rem; color:#aaa; margin-top:10px;" id="q-count-hint">95 Fragen ausgewählt</p>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    <div class="quiz-meta">
+      <span class="category-tag" id="q-category"></span>
+      <span id="q-counter"></span>
+    </div>
+
+    <div class="card">
+      <div class="question-text" id="q-text"></div>
+
+      <!-- Flashcard mode -->
+      <div id="fc-area">
+        <p class="flashcard-hint">Überlege zuerst selbst – dann aufdecken!</p>
+        <button class="reveal-btn" id="reveal-btn" onclick="revealAnswer()">💡 Antwort zeigen</button>
+        <div class="answer-box" id="fc-answer"></div>
+        <div class="self-rate" id="self-rate">
+          <button class="btn-correct" onclick="rateAnswer(true)">✓ Wusste ich</button>
+          <button class="btn-wrong" onclick="rateAnswer(false)">✗ Noch nicht</button>
+        </div>
+      </div>
+
+      <!-- Multiple choice mode -->
+      <div id="mc-area" style="display:none;">
+        <div class="options-list" id="options-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen">
+    <div class="result-emoji" id="result-emoji">🎉</div>
+    <div class="result-score" id="result-score"></div>
+    <div class="result-label" id="result-label"></div>
+    <div class="result-stats">
+      <div class="stat-box stat-correct">
+        <div class="val" id="res-correct">0</div>
+        <div class="lbl">Richtig</div>
+      </div>
+      <div class="stat-box stat-wrong">
+        <div class="val" id="res-wrong">0</div>
+        <div class="lbl">Falsch</div>
+      </div>
+      <div class="stat-box">
+        <div class="val" id="res-total">0</div>
+        <div class="lbl">Gesamt</div>
+      </div>
+    </div>
+    <div class="result-actions">
+      <button class="btn-primary" onclick="restartSame()">🔄 Nochmal (gleiche Einstellungen)</button>
+      <button class="btn-secondary" onclick="onlyWrong()" id="wrong-btn">❌ Nur falsche wiederholen</button>
+      <button class="btn-outline" onclick="backToStart()">⚙️ Neue Auswahl</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const ALL_QUESTIONS = [{"category": "Kameratechnik", "question": "3. Was versteht man unter der Belichtungszeit und welchen Einfluss hat sie auf das Bild?", "answer": "Die Belichtungszeit gibt an, wie lange der Sensor dem Licht ausgesetzt ist. Kurze Belichtungszeit friert Bewegungen ein ('einfrieren'), lange Belichtungszeit erzeugt Bewegungsunschärfe (z. B. Lichtspuren). Zu lange Zeiten ohne Stativ führen zu Verwacklungsunschärfe."}, {"category": "Kameratechnik", "question": "4. Was ist der ISO-Wert und wie wirkt sich ein hoher ISO-Wert auf das Bild aus?", "answer": "Der ISO-Wert gibt die Lichtempfindlichkeit des Sensors an. Ein hoher ISO-Wert ermöglicht Aufnahmen bei schlechten Lichtverhältnissen, führt aber zu mehr Bildrauschen (körniges Erscheinungsbild) und Detailverlust."}, {"category": "Kameraperspektiven", "question": "6. Was ist eine Vogelperspektive und welche Wirkung erzeugt sie beim Betrachter?", "answer": "Die Vogelperspektive ist eine Aufsicht von oben auf das Motiv. Sie lässt das Motiv klein, unbedeutend oder schwach wirken. In der Landschaftsfotografie gibt sie einen guten Überblick und vermittelt Weite."}, {"category": "Kameraperspektiven", "question": "7. Erkläre die Froschperspektive und wann sie eingesetzt wird.", "answer": "Die Froschperspektive ist eine Untersicht, die Kamera zeigt von unten nach oben. Das Motiv wirkt dadurch groß, mächtig und dominant. Sie wird eingesetzt, um z. B. Gebäude, Personen oder Objekte imposant und bedrohlich darzustellen."}, {"category": "Kameraperspektiven", "question": "8. Was versteht man unter einer Normalperspektive?", "answer": "Die Normalperspektive entspricht der natürlichen Augenhöhe des Betrachters (ca. 1,60–1,70 m). Das Bild wirkt natürlich und neutral, da es der menschlichen Wahrnehmung entspricht. Sie ist die am häufigsten verwendete Perspektive."}, {"category": "Licht", "question": "11. Was ist der Unterschied zwischen hartem und weichem Licht?", "answer": "Hartes Licht erzeugt starke, scharfe Schatten und kommt von einer kleinen, punktförmigen Lichtquelle (z. B. Sonne, Blitz). Weiches Licht erzeugt sanfte, diffuse Schatten und kommt von einer großen oder gestreuten Lichtquelle (z. B. bedeckter Himmel, Softbox)."}, {"category": "Licht", "question": "12. Erkläre das Dreipunktlicht (Key Light, Fill Light, Back Light).", "answer": "Key Light: Hauptlichtquelle, beleuchtet das Motiv von der Seite. Fill Light: Aufhelllicht von der anderen Seite, reduziert harte Schatten des Key Lights. Back Light: Hinterlicht von hinten, trennt das Motiv vom Hintergrund und gibt Tiefe."}, {"category": "Licht", "question": "13. Was versteht man unter der Farbtemperatur und in welcher Einheit wird sie gemessen?", "answer": "Die Farbtemperatur beschreibt den Farbton von Lichtquellen. Sie wird in Kelvin (K) gemessen. Niedrige Werte (ca. 2700 K) wirken warm/gelblich (Glühbirne), hohe Werte (ca. 6500 K) wirken kalt/bläulich (Tageslicht/bewölkt)."}, {"category": "Dokumentationsarten", "question": "17. Welche Bestandteile sollte eine professionelle Projektdokumentation enthalten?", "answer": "Projektbeschreibung, Zieldefinition, Zielgruppenanalyse, Recherche/Moodboard, Konzept/Entwürfe, Umsetzungsprozess (mit Zwischenschritten), Ergebnis/Endprodukt, Reflexion und Quellen."}, {"category": "Dokumentationsarten", "question": "19. Wozu dient ein Storyboard als Dokumentationsform?", "answer": "Ein Storyboard dient der visuellen Vorplanung von Film- oder Videoaufnahmen. Es zeigt Einstellungen, Kamerawinkel und Handlungsabläufe in sequenziellen Zeichnungen, damit alle Beteiligten die geplante Umsetzung verstehen."}, {"category": "Demografische Merkmale", "question": "21. Nenne vier demografische Merkmale, die bei der Zielgruppenanalyse relevant sind.", "answer": "Alter, Geschlecht, Wohnort (Region/Stadt/Land), Bildungsstand, Beruf, Einkommen, Familienstand. (Vier davon nennen genügt.)"}, {"category": "Demografische Merkmale", "question": "23. Warum sind demografische Merkmale für die Gestaltung von Werbemitteln wichtig?", "answer": "Sie helfen, die Zielgruppe präzise zu beschreiben, sodass Gestaltung, Sprache und Medienkanal passend gewählt werden können. Ein Plakat für Jugendliche wird anders gestaltet als eines für Senioren."}, {"category": "Demografische Merkmale", "question": "24. Was ist der Unterschied zwischen demografischen und psychografischen Merkmalen?", "answer": "Demografische Merkmale sind messbare äußere Eigenschaften (Alter, Geschlecht). Psychografische Merkmale beschreiben innere Eigenschaften: Interessen, Werte, Einstellungen, Lebensstil und Kaufmotive."}, {"category": "Demografische Merkmale", "question": "25. Wie beeinflusst das Alter einer Zielgruppe die Wahl der Schriftgröße und des Designs?", "answer": "Ältere Zielgruppen bevorzugen größere Schriften, höheren Kontrast und klare, strukturierte Layouts. Jüngere Zielgruppen tolerieren kleinere Schriften, mehr visuelle Komplexität und dynamischere Designs."}, {"category": "10 Goldene Regeln für Plakatgestaltung", "question": "26. Nenne drei der zehn goldenen Regeln der Plakatgestaltung.", "answer": "Beispiele: 1. Eine klare Botschaft/Kernaussage. 2. Maximaler Kontrast für gute Lesbarkeit. 3. Wenige, gut lesbare Schriftarten. 4. Blicklenkung durch Bildaufbau. 5. Das Wichtigste zuerst wahrnehmen lassen."}, {"category": "10 Goldene Regeln für Plakatgestaltung", "question": "27. Warum ist die 'Ein-Sekunden-Regel' bei Plakaten besonders wichtig?", "answer": "Plakate werden im Vorbeigehen oder -fahren nur sehr kurz wahrgenommen. Die Kernbotschaft muss deshalb innerhalb einer Sekunde erfasst werden können. Zu viel Text oder zu komplexe Gestaltung scheitern daran."}, {"category": "10 Goldene Regeln für Plakatgestaltung", "question": "28. Was bedeutet 'weniger ist mehr' in der Plakatgestaltung?", "answer": "Auf einem Plakat sollte nur das Wesentliche stehen. Zu viele Informationen, Bilder oder Schriften überfordern den Betrachter und schwächen die Wirkung. Reduktion auf das Wichtigste macht die Botschaft klarer und einprägsamer."}, {"category": "Briefing", "question": "31. Was ist ein Briefing und welchem Zweck dient es?", "answer": "Ein Briefing ist eine strukturierte Aufgabenstellung vom Auftraggeber an die kreative Abteilung oder Agentur. Es enthält alle notwendigen Informationen für ein Projekt und dient als verbindliche Grundlage für die Umsetzung."}, {"category": "Steckbrief", "question": "39. Was ist der Unterschied zwischen einem Steckbrief und einer Zielgruppenanalyse?", "answer": "Eine Zielgruppenanalyse beschreibt eine Gruppe statistisch (z. B. 18–30 Jahre, weiblich, städtisch). Ein Steckbrief macht daraus eine konkrete Einzelperson mit Namen, Geschichte und Persönlichkeit – er ist die personalisierte Visualisierung der Analyse."}, {"category": "Bildreize", "question": "41. Was versteht man unter einem Bildreiz in der Werbekommunikation?", "answer": "Bildreize sind visuelle Elemente, die beim Betrachter instinktiv Aufmerksamkeit, Emotionen oder Reaktionen auslösen. Sie sprechen grundlegende menschliche Instinkte und Interessen an, ohne dass bewusste Analyse nötig ist."}, {"category": "Bildreize", "question": "42. Nenne vier klassische Bildreize, die in der Werbung häufig eingesetzt werden.", "answer": "Kindchenschema (Babys, Tiere mit großen Augen), Erotik/Attraktivität, Hunger-/Appetitreize (Essen), Selbsterhaltungstrieb (Gesundheit, Sicherheit), Neuheit/Überraschung."}, {"category": "Bildsprache und Bildkommunikation", "question": "46. Was versteht man unter 'Bildsprache'?", "answer": "Bildsprache bezeichnet die Art und Weise, wie Bilder Bedeutungen, Stimmungen und Botschaften kommunizieren – durch Motive, Farben, Komposition, Lichtstimmung und Stil. Jede Marke entwickelt eine eigene konsistente Bildsprache."}, {"category": "Bildsprache und Bildkommunikation", "question": "50. Wie kann ein Bild eine Botschaft ohne Text kommunizieren?", "answer": "Durch universelle Symbole (Piktogramme), Bildreize, kulturell geprägte Konventionen (rot = Gefahr) und emotionale Reaktionen (lächelndes Gesicht = Freude). Komposition, Farbe und Licht verstärken die Bildaussage."}, {"category": "Farbe", "question": "51. Was ist der Unterschied zwischen additiver und subtraktiver Farbmischung?", "answer": "Additive Mischung: Lichtfarben werden addiert (RGB). Je mehr Farben, desto heller – alle zusammen ergeben Weiß (Monitor, Beamer). Subtraktive Mischung: Körperfarben absorbieren Licht (CMYK). Je mehr Farben, desto dunkler – theoretisch Schwarz (Druck)."}, {"category": "Farbe", "question": "52. Erkläre den Unterschied zwischen RGB und CMYK.", "answer": "RGB (Rot, Grün, Blau): Additive Mischung, für Bildschirme. CMYK (Cyan, Magenta, Gelb, Schwarz): Subtraktive Mischung, für den Druck. Farben, die auf dem Monitor leuchten, können im Druck nicht immer exakt wiedergegeben werden."}, {"category": "Farbe", "question": "54. Was ist eine Komplementärfarbe und welche Wirkung erzeugt sie?", "answer": "Komplementärfarben liegen sich im Farbkreis gegenüber (z. B. Rot–Grün, Blau–Orange). Nebeneinander gestellt erzeugen sie einen starken Kontrast und lassen sich gegenseitig leuchtender erscheinen (Simultankontrast)."}, {"category": "Typografie / Karteikarten", "question": "56. Was ist der Unterschied zwischen einer Serifen- und einer serifenlosen Schrift?", "answer": "Serifenschriften haben kleine Abschlussstriche an den Enden der Buchstaben (z. B. Times New Roman). Sie wirken klassisch und eignen sich für Fließtext im Druck. Serifenlose Schriften (z. B. Helvetica) sind schlicht und modern, gut für Bildschirme und Headlines."}, {"category": "Typografie / Karteikarten", "question": "57. Erkläre den Begriff 'Zeilenabstand' und seine Bedeutung für die Lesbarkeit.", "answer": "Der Zeilenabstand (engl. Leading) ist der Abstand zwischen den Grundlinien zweier aufeinanderfolgender Zeilen. Ein zu kleiner Abstand lässt Text eng und schwer lesbar wirken; zu großer Abstand lässt den Zusammenhang verloren gehen. Optimal: 120–145 % der Schriftgröße."}, {"category": "Typografie / Karteikarten", "question": "58. Was versteht man unter dem 'Schriftschnitt'?", "answer": "Der Schriftschnitt bezeichnet Variationen einer Schriftfamilie wie Regular, Bold, Italic, Light oder Condensed. Durch Schriftschnitte kann man Hierarchie und Betonung im Text erzeugen, ohne die Schriftart zu wechseln."}, {"category": "Typografie / Karteikarten", "question": "59. Was ist der Unterschied zwischen Laufweite und Dickte?", "answer": "Die Laufweite (Tracking) bezeichnet den gleichmäßigen Abstand zwischen allen Buchstaben eines Textes. Die Dickte bezeichnet die Breite eines einzelnen Zeichens inklusive der Seitenabstände."}, {"category": "Dateiformate", "question": "61. Was ist der Unterschied zwischen einem Vektor- und einem Rasterformat?", "answer": "Vektorformate (SVG, AI, EPS) speichern Grafiken als mathematische Kurven – sie sind beliebig skalierbar ohne Qualitätsverlust. Rasterformate (JPG, PNG, TIFF) speichern Bilder als Pixelraster – Vergrößerung führt zu Unschärfe."}, {"category": "Dateiformate", "question": "62. Erkläre den Unterschied zwischen JPG und PNG.", "answer": "JPG: Verlustbehaftete Komprimierung, kleines Dateiformat, geeignet für Fotos. Kein transparenter Hintergrund. PNG: Verlustfreie Komprimierung, größere Dateien, unterstützt Transparenz. Geeignet für Logos, Grafiken mit klaren Kanten."}, {"category": "Dateiformate", "question": "63. Was ist ein PDF und welche Vorteile bietet es für den Druck?", "answer": "PDF (Portable Document Format) ist ein universelles Format, das Layout, Schriften und Bilder einbettet. Es sieht auf jedem Gerät gleich aus und ist der Standard für druckfertige Daten, da es CMYK-Farben und Schnittmarken unterstützt."}, {"category": "Dateiformate", "question": "64. Wofür wird das SVG-Format verwendet?", "answer": "SVG (Scalable Vector Graphics) ist ein XML-basiertes Vektorformat für das Web. Es ist beliebig skalierbar, unterstützt Animationen und ist ideal für Logos, Icons und Illustrationen auf Websites."}, {"category": "Komprimierung", "question": "66. Was ist der Unterschied zwischen verlustfreier und verlustbehafteter Komprimierung?", "answer": "Verlustfrei: Alle Originaldaten bleiben erhalten, die Datei kann vollständig wiederhergestellt werden (PNG, ZIP). Verlustbehaftet: Zur Verkleinerung werden Daten dauerhaft entfernt (JPG, MP3). Die Qualität nimmt bei jedem Speichervorgang ab."}, {"category": "Zahlensysteme", "question": "71. Was ist der Unterschied zwischen dem Dezimal- und dem Binärsystem?", "answer": "Das Dezimalsystem hat die Basis 10 (Ziffern 0–9). Das Binärsystem hat die Basis 2 (nur 0 und 1). Computer arbeiten intern mit Binärzahlen, da elektronische Bauteile nur zwei Zustände kennen (an/aus)."}, {"category": "Bild-Text-Anordnung", "question": "80. Wie beeinflusst die Platzierung von Text die Lesbarkeit auf einem Plakat?", "answer": "Text auf kontrastreichem Hintergrund und gut belichtetem Bereich ist besser lesbar. Text über Bildbereichen mit viel Detailtextur wirkt unleserlich. Ruhige Flächen, Rand- oder Mittelpositionen eignen sich am besten für Text."}, {"category": "Raster", "question": "81. Was ist ein Gestaltungsraster und wozu dient es?", "answer": "Ein Gestaltungsraster ist ein unsichtbares Ordnungssystem aus Linien und Spalten, das Elemente auf einer Seite strukturiert. Es sorgt für Einheitlichkeit, Ordnung und eine klare visuelle Hierarchie."}, {"category": "Raster", "question": "84. Was versteht man unter dem 'Goldenen Schnitt'?", "answer": "Der Goldene Schnitt (Verhältnis ca. 1:1,618) ist ein Proportionsprinzip, das in der Natur und Kunst als besonders harmonisch empfunden wird. Es wird zur Platzierung von Elementen, Seitenteilung und Bildaufteilung eingesetzt."}, {"category": "Raster", "question": "85. Was ist der Unterschied zwischen einem Dreiersatz und einer Rasterteilung im Layout?", "answer": "Die Drittelregel teilt das Bild oder Layout in 9 gleiche Teile (3×3-Raster). Wichtige Elemente werden an den Kreuzungspunkten platziert. Eine klassische Rasterteilung kann dagegen beliebig viele Spalten/Zeilen haben."}, {"category": "Typografie", "question": "89. Was versteht man unter 'Flattersatz' und 'Blocksatz'?", "answer": "Beim Flattersatz (linksbündig) haben alle Zeilen denselben Anfang, die Enden sind unterschiedlich lang – wirkt locker. Beim Blocksatz sind beide Ränder gerade, Abstände zwischen Wörtern werden automatisch angepasst – wirkt formal, kann Lücken erzeugen."}, {"category": "Logo", "question": "91. Was ist der Unterschied zwischen einem Wortmarke, Bildmarke und kombinierter Marke?", "answer": "Wortmarke: Nur der Name/Schriftzug (z. B. Google). Bildmarke: Nur ein Symbol/Icon (z. B. Apple-Apfel). Kombinierte Marke: Name + Symbol zusammen (z. B. Adidas). Bildmarken sind nur nach langer Etablierung allein erkennbar."}, {"category": "Logo", "question": "92. Welche Anforderungen sollte ein gutes Logo erfüllen?", "answer": "Einprägsam, einfach/klar, skalierbar (funktioniert klein und groß), vielseitig (funktioniert in schwarz/weiß und farbig), zeitlos (nicht zu sehr Trendgebunden), erkennbar und die Marke widerspiegelnd."}, {"category": "Logo", "question": "94. Was versteht man unter 'Skalierbarkeit' in Bezug auf ein Logo?", "answer": "Skalierbarkeit bedeutet, dass das Logo in jeder Größe klar und erkennbar bleibt – von kleinen App-Icons bis hin zu großen Werbebannern oder Gebäudebeschriftungen. Komplexe Details oder dünne Linien können bei kleiner Darstellung verloren gehen."}, {"category": "Morphologische Matrix", "question": "96. Was ist eine morphologische Matrix und wozu wird sie in der Ideenfindung genutzt?", "answer": "Die morphologische Matrix ist eine Kreativitätsmethode, bei der ein Problem in Teilprobleme zerlegt wird. Für jede Teilkomponente werden Lösungsmöglichkeiten gesammelt und in einer Tabelle dargestellt. Durch Kombination entsteht eine Vielzahl neuer Lösungsideen."}, {"category": "Morphologische Matrix", "question": "97. Wie wird eine morphologische Matrix aufgebaut?", "answer": "Die Zeilen enthalten die Teilaspekte/Parameter des Problems. Die Spalten enthalten verschiedene Ausprägungen/Lösungen je Parameter. Durch Auswahl einer Ausprägung pro Zeile und Verbinden entsteht eine Gesamtlösung."}, {"category": "Morphologische Matrix", "question": "98. Welchen Vorteil hat die morphologische Matrix gegenüber einem klassischen Brainstorming?", "answer": "Die Matrix ist systematischer – sie deckt systematisch alle Teilbereiche ab und zwingt dazu, für jeden Aspekt gezielt Optionen zu entwickeln. So entstehen auch ungewöhnliche Kombinationen, die beim freien Brainstorming übersehen werden."}, {"category": "Moodboard / Ideenfindung", "question": "101. Was ist ein Moodboard und welchem Zweck dient es?", "answer": "Ein Moodboard ist eine visuelle Collage aus Bildern, Farben, Texturen, Schriften und Materialien, die die gewünschte Stimmung, Ästhetik oder Richtung eines Projekts vermitteln. Es dient der Inspiration und der Kommunikation mit dem Kunden."}, {"category": "Moodboard / Ideenfindung", "question": "102. Welche Elemente kann ein Moodboard enthalten?", "answer": "Fotos, Farbpaletten, Schriftproben, Texturen und Muster, Illustrationen, Produktbilder, Zitate, Material- oder Stofffragmente (analog) und Screenshots von Websites oder Apps."}, {"category": "Zielgruppe", "question": "106. Was versteht man unter einer Zielgruppe?", "answer": "Eine Zielgruppe ist eine definierte Gruppe von Menschen, an die eine Kommunikationsmaßnahme oder ein Produkt gerichtet ist. Sie teilen gemeinsame Merkmale (demografisch, psychografisch, verhaltensbasiert)."}, {"category": "Zielgruppe", "question": "107. Was ist der Unterschied zwischen primärer und sekundärer Zielgruppe?", "answer": "Die primäre Zielgruppe sind die Hauptempfänger der Botschaft – direkte Käufer oder Nutzer. Die sekundäre Zielgruppe sind indirekte Beeinflusser (z. B. Eltern bei Kinderprodukten, Meinungsführer in sozialen Netzwerken)."}, {"category": "Zielgruppe", "question": "108. Welche Methoden gibt es zur Zielgruppenanalyse?", "answer": "Umfragen und Interviews, Marktforschungsstudien, Analyse von Nutzerdaten (Web-Analytics), Sinus-Milieus, demografische Statistiken, Social-Media-Analyse und Personas entwickeln."}, {"category": "Gestaltung", "question": "114. Was versteht man unter dem Weißraum (Negativraum) und wie wird er eingesetzt?", "answer": "Weißraum ist der leere, unbeschriftete Bereich in einem Layout. Er 'atmet' und gibt Elementen Raum, wirkt professionell und ermöglicht es dem Betrachter, sich zu konzentrieren. Er lenkt die Aufmerksamkeit auf das Wesentliche."}, {"category": "Storyboard", "question": "116. Was ist ein Storyboard und wofür wird es eingesetzt?", "answer": "Ein Storyboard ist eine Abfolge von Zeichnungen/Skizzen, die die geplanten Einstellungen eines Films, Videos oder einer Animation visualisieren. Es dient der Vorplanung von Produktionen und kommuniziert die visuelle Umsetzung an das Team."}, {"category": "Storyboard", "question": "117. Welche Informationen enthält ein Storyboard-Feld typischerweise?", "answer": "Skizze der Einstellung, Einstellungsgröße (Totale, Nahaufnahme etc.), Kamerabewegung, Handlung/Action, Dialoge oder Ton/Musik sowie Zeitdauer der Einstellung."}, {"category": "Storyboard", "question": "120. Warum ist das Storyboard ein wichtiges Planungswerkzeug?", "answer": "Es visualisiert das Konzept, bevor teures Equipment und Personal eingesetzt werden. Fehler und Änderungen können früh (und günstig) korrigiert werden. Es dient als gemeinsame Referenz für alle Teammitglieder während der Produktion."}, {"category": "Treatment", "question": "121. Was ist ein Treatment in der Filmproduktion?", "answer": "Ein Treatment ist eine ausformulierte Projektbeschreibung in Prosaform, die Handlung, Atmosphäre, Stil und Ziel eines Films oder Videos beschreibt – noch bevor ein Drehbuch existiert. Es ist ausführlicher als ein Exposé, aber weniger detailliert als ein Drehbuch."}, {"category": "Treatment", "question": "123. Welche Informationen enthält ein Treatment?", "answer": "Projekttitel, Genre, Zielpublikum, Handlungszusammenfassung, Charakterbeschreibungen, Stil und visuelle Atmosphäre, Tonalität, Botschaft/Thema und ggf. geplante Länge des Films."}, {"category": "Treatment", "question": "124. Für wen wird ein Treatment typischerweise geschrieben?", "answer": "Ein Treatment wird für Auftraggeber, Produzenten, Sender oder Förderer geschrieben – also für Entscheidungsträger, die über die Realisierung eines Projekts entscheiden. Es dient als Grundlage für Pitches und Finanzierungsgespräche."}, {"category": "Filmanalyse", "question": "126. Welche Elemente werden bei einer Filmanalyse untersucht?", "answer": "Inhalt/Handlung, Einstellungsgrößen, Kameraperspektiven, Montage/Schnitt, Licht und Farbe, Ton und Musik, Mise-en-scène, Darsteller/Schauspiel, Dramaturgie und Symbolik/Motive."}, {"category": "Filmanalyse", "question": "130. Was ist Montage im filmischen Sinne und welche Wirkung hat sie?", "answer": "Montage (Schnitt) bezeichnet das Zusammenfügen von Einstellungen. Die Reihenfolge und Geschwindigkeit von Schnitten beeinflusst das Tempo, die Spannung und die Bedeutung. Schnelle Schnitte = Action/Stress; langsame Schnitte = Ruhe/Kontemplation."}, {"category": "Rechte / Corporate Identity", "question": "131. Was versteht man unter Corporate Identity (CI)?", "answer": "Corporate Identity ist das strategisch geplante Selbstbild eines Unternehmens – es umfasst alle Maßnahmen, die eine einheitliche, erkennbare Identität nach innen und außen schaffen: Design, Kommunikation und Verhalten."}, {"category": "Rechte / Corporate Identity", "question": "132. Welche Bestandteile gehören zur Corporate Identity?", "answer": "Corporate Design (visuelles Erscheinungsbild), Corporate Communication (Sprache, Kommunikationsstil), Corporate Behavior (Verhalten der Mitarbeiter/des Unternehmens) und Corporate Culture (Unternehmenskultur/-werte)."}, {"category": "Rechte / Corporate Identity", "question": "133. Was ist der Unterschied zwischen Corporate Identity und Corporate Design?", "answer": "Corporate Identity (CI) ist das Gesamtkonzept der Unternehmensidentität. Corporate Design (CD) ist nur der visuelle Teil der CI: Logo, Farben, Schriften, Layout – also alles, was man sehen kann."}, {"category": "Rechte / Corporate Identity", "question": "134. Was ist ein Urheberrecht und was schützt es?", "answer": "Das Urheberrecht schützt geistige Schöpfungen (Bilder, Texte, Musik, Filme, Software) automatisch ab dem Moment der Entstehung. Es gibt dem Urheber das alleinige Recht zur Verwertung. Ohne Genehmigung darf das Werk nicht verwendet werden."}, {"category": "Corporate Design / Typografie", "question": "136. Was ist Corporate Design und welche Elemente umfasst es?", "answer": "Corporate Design ist das visuelle Erscheinungsbild eines Unternehmens. Es umfasst: Logo, Unternehmensfarben, Hausschriften (Typografie), Bildsprache/-stil, Layout-Prinzipien und alle visuellen Materialien."}, {"category": "Corporate Design / Typografie", "question": "137. Warum ist eine einheitliche Hausschrift wichtig für das Corporate Design?", "answer": "Eine einheitliche Hausschrift sorgt für Wiedererkennbarkeit und Konsistenz aller Kommunikationsmittel. Sie transportiert die Markenpersönlichkeit: Eine Serifenschrift wirkt klassisch/seriös, eine Grotesk wirkt modern/klar."}, {"category": "Gestaltungsraster", "question": "144. Was ist ein Grundlinienraster und wo wird es eingesetzt?", "answer": "Ein Grundlinienraster ist ein horizontales Raster, das den Textzeilen einen gleichmäßigen Rhythmus gibt. Es wird im Textlayout von Büchern, Magazinen und Zeitungen eingesetzt, um Textspalten auf gleicher Höhe zu halten."}, {"category": "Farbe Workflow", "question": "146. Was ist ein Farbprofil und warum ist es im Druckworkflow wichtig?", "answer": "Ein Farbprofil (ICC-Profil) beschreibt den Farbraum eines Geräts (Monitor, Drucker, Scanner). Es sorgt dafür, dass Farben konsistent von einem Gerät zum nächsten übertragen werden und der Druck dem Bildschirmbild möglichst entspricht."}, {"category": "Farbe Workflow", "question": "147. Was versteht man unter einem ICC-Profil?", "answer": "Ein ICC-Profil ist ein standardisiertes Dateiformat des International Color Consortium, das den Farbraum eines Geräts beschreibt. Es dient als 'Übersetzer' zwischen verschiedenen Geräten im Farbworkflow."}, {"category": "Farbe Workflow", "question": "148. Was ist der Unterschied zwischen einem RGB- und einem CMYK-Workflow?", "answer": "Im RGB-Workflow wird das Bild bis kurz vor der Ausgabe in RGB bearbeitet – mehr Farbinformationen, leichter in der Bearbeitung. Im CMYK-Workflow wird früh in CMYK konvertiert – druckspezifisch, aber enger Farbraum. Profis empfehlen heute meist den Late-Binding-RGB-Workflow."}, {"category": "Farbe Workflow", "question": "149. Was ist Soft-Proofing und wozu dient es?", "answer": "Soft-Proofing ist die simulierte Darstellung des Druckergebnisses auf dem Monitor. Durch das Einbinden des Druckerprofils und des Rendering Intents kann man auf dem Bildschirm beurteilen, wie das Bild nach dem Druck aussehen wird."}, {"category": "Farbe Workflow", "question": "150. Wann sollte man von RGB in CMYK umwandeln?", "answer": "Die Umwandlung sollte möglichst spät erfolgen (Late Binding), am besten erst bei der endgültigen Druckausgabe. So bleiben mehr Farboptionen erhalten. Eine frühe Umwandlung kann zu nicht mehr korrigierbaren Farbverschiebungen führen."}, {"category": "Farbe Beurteilung", "question": "151. Was ist ein Normlicht und warum ist es bei der Farbbeurteilung wichtig?", "answer": "Normlicht ist eine standardisierte Lichtquelle (z. B. D50 mit 5000 K), die eine definierte Spektralverteilung hat. Nur unter Normlicht können Farben objektiv und vergleichbar beurteilt werden, da Farben unter verschiedenen Lichtquellen unterschiedlich aussehen."}, {"category": "Farbe Beurteilung", "question": "153. Was ist D50 und welche Bedeutung hat es in der Druckvorstufe?", "answer": "D50 bezeichnet eine Normlichtart mit einer Farbtemperatur von 5000 Kelvin, die Tageslicht bei Mittag simuliert. Es ist der ISO-Standard für die Beurteilung von Druckerzeugnissen und die Monitorkalibrierung in der Druckvorstufe."}, {"category": "Farbe Monitor", "question": "156. Warum ist eine Monitorkalibrierung wichtig?", "answer": "Ohne Kalibrierung weicht die Farbdarstellung des Monitors von standardisierten Werten ab. Eine kalibrierter Monitor zeigt Farben so an, wie sie beim Druck erscheinen sollen – nur so ist ein verlässlicher Soft-Proof und eine präzise Farbbeurteilung möglich."}, {"category": "Farbe Monitor", "question": "157. Was versteht man unter dem Farbraum eines Monitors (z. B. sRGB, AdobeRGB)?", "answer": "Der Farbraum gibt an, welche Bandbreite an Farben ein Monitor darstellen kann. sRGB ist der Standard für Web und Consumer-Produkte. AdobeRGB deckt einen größeren Farbraum ab, besonders im Grün-Bereich, und ist für professionelle Druckarbeiten relevant."}, {"category": "Farbe Monitor", "question": "159. Was ist ein Colorimeter und wie wird es eingesetzt?", "answer": "Ein Colorimeter ist ein Messgerät zur Monitorkalibrierung. Es wird an den Monitor gehängt, misst die tatsächlichen Farbwerte und erstellt ein ICC-Profil, das Abweichungen korrigiert. Bekannte Hersteller: X-Rite, Datacolor (Spyder)."}, {"category": "Farbe Monitor", "question": "160. Was versteht man unter der Farbtemperatur eines Monitors?", "answer": "Die Farbtemperatur eines Monitors gibt an, wie warm oder kalt das Weiß des Monitors erscheint (in Kelvin). Für die Druckvorstufe wird D50 (5000 K) empfohlen, für normales Arbeiten am PC oft 6500 K (D65)."}, {"category": "Rendering Intents", "question": "161. Was sind Rendering Intents und wofür werden sie benötigt?", "answer": "Rendering Intents definieren, wie Farben beim Konvertieren zwischen Farbräumen behandelt werden, wenn Farben außerhalb des Zielfarbraums liegen (Gamut-Überschreitung). Es gibt vier standardisierte Methoden nach ICC-Standard."}, {"category": "Proof / Papierklassen / Druckverfahren", "question": "166. Was ist ein Digitaler Proof und wozu dient er?", "answer": "Ein Digitaler Proof ist ein mit einem kalibrierten Tintenstrahldrucker erstellter Probedruck, der das Druckergebnis einer Offsetdruckmaschine farbverbindlich simuliert. Er erspart kostspielige Andrucke und dient zur Kundenfreigabe."}, {"category": "Proof / Papierklassen / Druckverfahren", "question": "167. Was ist der Unterschied zwischen Offsetdruck und Digitaldruck?", "answer": "Offsetdruck: Druckform notwendig (Druckplatten), wirtschaftlich ab hohen Auflagen, sehr hohe Qualität. Digitaldruck: Keine Druckform, jedes Blatt kann anders sein (personalisierbar), wirtschaftlich bei kleinen Auflagen, schnell umsetzbar."}, {"category": "Proof / Papierklassen / Druckverfahren", "question": "168. Was versteht man unter Papierklassen (z. B. LWC, SC, gestrichenes Papier)?", "answer": "LWC (Light Weight Coated): Leicht gestrichenes Papier für Zeitschriften. SC (Super Calendered): Kalandriertes Papier ohne Strich. Gestrichenes Papier: Mit einer Mineralschicht überzogen für bessere Farbwiedergabe. Die Klasse bestimmt Qualität und Verwendungszweck."}, {"category": "Proof / Papierklassen / Druckverfahren", "question": "169. Was ist der Unterschied zwischen matt und glänzend gestrichenem Papier?", "answer": "Glänzendes Papier (gloss): Reflektiert Licht stark, Farben wirken leuchtend und gesättigt – ideal für Fotos und Werbemittel. Mattes Papier: Kaum Reflexion, angenehm zu lesen, Farben wirken ruhiger – geeignet für Texte und hochwertige Kommunikation."}, {"category": "Proof / Papierklassen / Druckverfahren", "question": "170. Was versteht man unter Siebdruck und für welche Anwendungen wird er genutzt?", "answer": "Siebdruck ist ein Durchdruckverfahren, bei dem Farbe durch ein feines Sieb (Schablone) auf den Druckträger gedrückt wird. Er funktioniert auf nahezu allen Materialien: Textilien, Glas, Metall, Kunststoff. Ideal für kleine Auflagen und Spezialdrucke."}, {"category": "Papier", "question": "171. Was versteht man unter dem Flächengewicht (g/m²) bei Papier?", "answer": "Das Flächengewicht gibt die Masse von einem Quadratmeter Papier in Gramm an. Es ist ein Maß für die Dicke und Stabilität. Standard-Kopierpapier: 80 g/m². Visitenkarten: 300–400 g/m². Plakatpapier: ca. 115–150 g/m²."}, {"category": "Papier", "question": "175. Was ist der Unterschied zwischen Offset- und Tiefdruckpapier?", "answer": "Offsetdruckpapier ist feuchtigkeitsresistenter (der Offsetdruck arbeitet mit Wasser) und hat eine leicht rauhe Oberfläche. Tiefdruckpapier ist weicher, glatter und meist leichter – optimiert für hohe Druckgeschwindigkeiten im Rollentiefdruckverfahren."}, {"category": "Raster (Drucktechnik)", "question": "176. Was ist ein Druckraster und warum wird es benötigt?", "answer": "Da Druckmaschinen nur volle Farbe drucken können (kein echtes Grau), werden Halbtöne durch ein Raster simuliert: kleine Punkte verschiedener Größe erzeugen den Eindruck von Hell-Dunkel-Abstufungen. Das Auge mischt die Punkte zu Tönen zusammen."}, {"category": "Raster (Drucktechnik)", "question": "177. Was ist der Unterschied zwischen einem AM- und einem FM-Raster?", "answer": "AM-Raster (Amplitudenmoduliertes Raster): Punkte in regelmäßigem Abstand, Größe variiert. Klassischer Offsetdruck. FM-Raster (Frequenzmoduliertes Raster/Stochastisches Raster): Gleichgroße kleine Punkte in zufälliger Verteilung. Kein Moiré, feinere Details möglich."}, {"category": "Raster (Drucktechnik)", "question": "178. Was versteht man unter der Rasterweite (lpi)?", "answer": "Die Rasterweite (lines per inch, lpi) gibt an, wie fein das Druckraster ist – also wie viele Rasterlinien pro Zoll vorhanden sind. Zeitungsdruck: ca. 85 lpi. Magazindruck: 133–175 lpi. Je höher die lpi, desto feiner und detailreicher das Druckbild."}, {"category": "Raster (Drucktechnik)", "question": "179. Was ist Moiré und wie entsteht es?", "answer": "Moiré ist ein störendes Wellenmuster, das entsteht, wenn zwei Raster mit ähnlicher Frequenz übereinander gelegt werden (z. B. beim Abscannen von Druckerzeugnissen oder bei falschen Rasterwinkeleinstellungen im Druck)."}, {"category": "Raster (Drucktechnik)", "question": "180. Was versteht man unter einem Tonwert und wie wird er in Prozent angegeben?", "answer": "Ein Tonwert gibt an, wie groß der Druckpunkt im Verhältnis zur Rasterzelle ist. 0 % = kein Druck (Papierweiß), 100 % = Vollton. Ein 50 %-Tonwert bedeutet, dass die Druckpunkte 50 % der Fläche bedecken und einen mittleren Grau-/Farbton erzeugen."}, {"category": "Delta E", "question": "181. Was ist Delta E (ΔE) und was misst dieser Wert?", "answer": "Delta E (ΔE) ist eine Maßzahl für den wahrnehmbaren Farbunterschied zwischen zwei Farben im CIELAB-Farbraum. Je kleiner der ΔE-Wert, desto ähnlicher sind die Farben. Er wird in der Qualitätssicherung des Drucks und bei der Monitorkalibrierung eingesetzt."}, {"category": "Delta E", "question": "184. Warum ist Delta E im Qualitätsmanagement des Drucks wichtig?", "answer": "Delta E ermöglicht eine objektive, messbare Bewertung der Farbgenauigkeit. Statt subjektiver 'sieht gut aus'-Einschätzungen gibt ΔE einen konkreten Zahlenwert, der mit Normen verglichen werden kann (z. B. ISO 12647)."}, {"category": "Berechnungen Bild & Ton", "question": "186. Wie berechnet man die Dateigröße eines Bildes (Breite × Höhe × Farbtiefe)?", "answer": "Dateigröße (in Bit) = Breite (Pixel) × Höhe (Pixel) × Farbtiefe (Bit/Pixel). Beispiel: 1000 × 1000 Pixel, 24-Bit-Farbe = 24.000.000 Bit = 3.000.000 Byte ≈ 2,86 MB (unkomprimiert)."}];
+
+let mode = 'flashcard';
+let quiz = [];
+let current = 0;
+let correct = 0;
+let wrong = 0;
+let wrongQuestions = [];
+
+// --- Setup ---
+const categories = [...new Set(ALL_QUESTIONS.map(q => q.category))];
+
+function buildCatGrid() {
+  const grid = document.getElementById('cat-grid');
+  grid.innerHTML = '';
+  categories.forEach(cat => {
+    const count = ALL_QUESTIONS.filter(q => q.category === cat).length;
+    const label = document.createElement('label');
+    label.className = 'cat-checkbox';
+    label.innerHTML = `<input type="checkbox" checked value="${cat}"> ${cat} <span style="color:#aaa;font-size:0.75rem">(${count})</span>`;
+    label.querySelector('input').addEventListener('change', updateCount);
+    grid.appendChild(label);
+  });
+  updateCount();
+}
+
+function selectAll(val) {
+  document.querySelectorAll('#cat-grid input').forEach(cb => cb.checked = val);
+  updateCount();
+}
+
+function updateCount() {
+  const selected = getSelectedCats();
+  const n = ALL_QUESTIONS.filter(q => selected.includes(q.category)).length;
+  document.getElementById('q-count-hint').textContent = n + ' Fragen ausgewählt';
+}
+
+function getSelectedCats() {
+  return [...document.querySelectorAll('#cat-grid input:checked')].map(i => i.value);
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('mode-fc').classList.toggle('active', m === 'flashcard');
+  document.getElementById('mode-mc').classList.toggle('active', m === 'multiple');
+  document.getElementById('mode-desc').textContent = m === 'flashcard'
+    ? 'Sieh die Frage, überlege selbst und prüfe dann die Antwort.'
+    : 'Wähle die richtige Antwort aus vier Optionen.';
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// --- Start ---
+function startQuiz() {
+  const cats = getSelectedCats();
+  if (!cats.length) { alert('Bitte mindestens ein Thema auswählen!'); return; }
+  quiz = shuffle(ALL_QUESTIONS.filter(q => cats.includes(q.category)));
+  if (!quiz.length) { alert('Keine Fragen gefunden.'); return; }
+  current = 0; correct = 0; wrong = 0; wrongQuestions = [];
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  showQuestion();
+}
+
+function startFromList(list) {
+  quiz = shuffle(list);
+  current = 0; correct = 0; wrong = 0; wrongQuestions = [];
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  showQuestion();
+}
+
+// --- Question ---
+function showQuestion() {
+  if (current >= quiz.length) { showResult(); return; }
+  const q = quiz[current];
+  document.getElementById('q-category').textContent = q.category;
+  document.getElementById('q-counter').textContent = `${current + 1} / ${quiz.length}`;
+  document.getElementById('q-text').textContent = q.question;
+  const pct = ((current) / quiz.length * 100).toFixed(1);
+  document.getElementById('progress-bar').style.width = pct + '%';
+
+  if (mode === 'flashcard') {
+    document.getElementById('fc-area').style.display = 'block';
+    document.getElementById('mc-area').style.display = 'none';
+    document.getElementById('fc-answer').style.display = 'none';
+    document.getElementById('fc-answer').textContent = q.answer;
+    document.getElementById('self-rate').style.display = 'none';
+    document.getElementById('reveal-btn').style.display = 'block';
+  } else {
+    document.getElementById('fc-area').style.display = 'none';
+    document.getElementById('mc-area').style.display = 'block';
+    buildOptions(q);
+  }
+}
+
+function revealAnswer() {
+  document.getElementById('fc-answer').style.display = 'block';
+  document.getElementById('reveal-btn').style.display = 'none';
+  document.getElementById('self-rate').style.display = 'flex';
+}
+
+function rateAnswer(wasCorrect) {
+  if (wasCorrect) { correct++; }
+  else { wrong++; wrongQuestions.push(quiz[current]); }
+  current++;
+  showQuestion();
+}
+
+// --- Multiple Choice ---
+function buildOptions(q) {
+  const list = document.getElementById('options-list');
+  list.innerHTML = '';
+  // Get 3 wrong answers from other questions
+  const others = ALL_QUESTIONS.filter(x => x !== q);
+  shuffle(others);
+  const distractors = others.slice(0, 3).map(x => x.answer);
+  const options = shuffle([q.answer, ...distractors]);
+
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = truncate(opt, 180);
+    btn.onclick = () => selectOption(btn, opt, q.answer, q);
+    list.appendChild(btn);
+  });
+}
+
+function truncate(s, n) {
+  return s.length > n ? s.slice(0, n) + '…' : s;
+}
+
+function selectOption(btn, chosen, correct_ans, q) {
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+  const isCorrect = chosen === correct_ans;
+  if (isCorrect) {
+    btn.classList.add('correct');
+    correct++;
+  } else {
+    btn.classList.add('wrong');
+    wrong++;
+    wrongQuestions.push(q);
+    // Show correct
+    btns.forEach(b => { if (b.textContent === truncate(correct_ans, 180) || correct_ans.startsWith(b.textContent.replace('…',''))) b.classList.add('correct'); });
+  }
+  setTimeout(() => { current++; showQuestion(); }, 1200);
+}
+
+// --- Result ---
+function showResult() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  const total = correct + wrong;
+  const pct = total > 0 ? Math.round(correct / total * 100) : 0;
+  document.getElementById('result-score').textContent = pct + '%';
+  document.getElementById('res-correct').textContent = correct;
+  document.getElementById('res-wrong').textContent = wrong;
+  document.getElementById('res-total').textContent = total;
+  
+  let emoji = '😟', label = 'Weiter üben!';
+  if (pct >= 90) { emoji = '🏆'; label = 'Ausgezeichnet!'; }
+  else if (pct >= 75) { emoji = '🎉'; label = 'Sehr gut!'; }
+  else if (pct >= 60) { emoji = '👍'; label = 'Gut gemacht!'; }
+  else if (pct >= 40) { emoji = '📚'; label = 'Noch etwas üben!'; }
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-label').textContent = label;
+  
+  const wrongBtn = document.getElementById('wrong-btn');
+  wrongBtn.style.display = wrongQuestions.length > 0 ? 'block' : 'none';
+  document.getElementById('progress-bar').style.width = '100%';
+}
+
+function restartSame() { startFromList([...quiz]); }
+function onlyWrong() { startFromList([...wrongQuestions]); }
+function backToStart() {
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('start-screen').style.display = 'block';
+}
+
+// Init
+buildCatGrid();
+</script>
+</body>
+</html>
